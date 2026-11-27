@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro Médico Galerías | Monitoreo Ambiental</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--fondo:#101010;--sidebar:#080808;--superficie:#191919;
+--superficie-hover:#202020;--borde:#303030;--blanco:#f5f5f5;
+--gris:#a1a1a1;--dorado:#c3a875;--verde:#80b89a;
+--rojo:#d47c7c;--azul:#83a9c9;
+}
+body{font-family:"Segoe UI",Arial,sans-serif;background:var(--fondo);color:var(--blanco);font-size:14px}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;min-height:100vh;background:var(--sidebar);border-right:1px solid #242424;padding:27px 18px;display:flex;flex-direction:column;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:13px;padding:3px 7px 25px;border-bottom:1px solid #292929}
+.logo img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:5px;padding:4px}
+.logo h2{font-size:12px;line-height:1.5;font-weight:650;letter-spacing:.7px}
+.logo p{color:var(--gris);font-size:10px;margin-top:5px}
+.menu-titulo{color:#777;font-size:9px;letter-spacing:1.8px;margin:32px 12px 13px;font-weight:600}
+.menu a{display:flex;align-items:center;gap:13px;color:#a8a8a8;text-decoration:none;padding:13px;border-radius:5px;font-size:12px;margin-bottom:5px;transition:.2s}
+.menu a:hover,.menu a.activo{background:#242424;color:white}
+.menu a.activo{border-left:2px solid var(--dorado);padding-left:11px}
+.menu-icono{width:21px;text-align:center;font-size:16px;color:#b5a17b}
+.sidebar-pie{margin-top:auto;border-top:1px solid #292929;padding:18px 10px 0;color:#777;font-size:9px;line-height:1.9;letter-spacing:.7px}
+.contenido{flex:1;min-width:0}
+.topbar{min-height:72px;background:#141414;border-bottom:1px solid var(--borde);display:flex;align-items:center;justify-content:space-between;padding:0 38px;gap:15px}
+.topbar h2{font-size:13px;font-weight:500;color:#d8d8d8;letter-spacing:.3px}
+.topbar-derecha{display:flex;align-items:center;gap:19px;font-size:11px;color:var(--gris)}
+.estado-conexion{display:inline-flex;align-items:center;gap:8px;color:var(--verde);font-size:10px}
+.estado-conexion::before{content:"";width:6px;height:6px;background:var(--verde);border-radius:50%}
+.estado-conexion.error{color:var(--rojo)}
+.estado-conexion.error::before{background:var(--rojo)}
+main{width:100%;max-width:1600px;margin:auto;padding:38px}
+.bienvenida{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:34px}
+.bienvenida h1{font-size:27px;font-weight:500;letter-spacing:-.7px;margin-bottom:9px}
+.bienvenida p{color:#969696;font-size:12px}
+.fecha{color:#b5a17b;background:#191919;border:1px solid #343434;padding:12px 16px;border-radius:4px;font-size:11px}
+.linea-acento{width:43px;height:2px;background:var(--dorado);margin-bottom:27px}
+.indicadores{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:39px}
+.indicador{background:var(--superficie);border:1px solid var(--borde);border-radius:5px;padding:22px;min-width:0;transition:.2s}
+.indicador:hover{border-color:#555}
+.indicador-superior{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:23px}
+.indicador h3{font-size:11px;font-weight:400;color:#a2a2a2;line-height:1.5}
+.indicador-icono{color:var(--dorado);font-size:19px}
+.indicador strong{display:block;font-size:32px;font-weight:400;color:#f4f4f4}
+.indicador small{display:block;color:#777;font-size:10px;margin-top:9px}
+.seccion{margin-bottom:37px;scroll-margin-top:20px}
+.seccion-encabezado{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:15px}
+.seccion-encabezado h2{font-size:15px;font-weight:500;color:#f0f0f0}
+.seccion-encabezado p{font-size:11px;color:#818181;margin-top:6px}
+.modulos{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.modulo{background:var(--superficie);border:1px solid var(--borde);border-radius:5px;padding:24px;transition:.2s;min-width:0}
+.modulo:hover{background:var(--superficie-hover);border-color:#555;transform:translateY(-2px)}
+.modulo-icono{display:flex;align-items:center;justify-content:center;width:41px;height:41px;border:1px solid #49402f;background:#24211b;color:var(--dorado);border-radius:5px;font-size:19px;margin-bottom:20px}
+.modulo h3{color:#f1f1f1;font-size:13px;font-weight:550;margin-bottom:10px}
+.modulo p{color:#929292;font-size:11px;line-height:1.8;min-height:41px;margin-bottom:19px}
+.modulo a{display:inline-block;color:var(--dorado);text-decoration:none;font-size:10px;font-weight:600}
+.lista-termometros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.termometro-item{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;background:var(--superficie);border:1px solid var(--borde);border-radius:5px;min-width:0}
+.termometro-info{min-width:0}
+.termometro-info h3{font-size:13px;margin-bottom:7px;overflow-wrap:anywhere}
+.termometro-info p{color:#929292;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.termometro-estado{display:inline-block;margin-top:8px;color:var(--verde);font-size:10px}
+.termometro-abrir{flex-shrink:0;color:var(--dorado);text-decoration:none;font-size:10px;font-weight:600}
+.lista-vacia{grid-column:1/-1;padding:25px;background:var(--superficie);border:1px dashed var(--borde);border-radius:5px;color:#929292;font-size:12px;line-height:1.8}
+.filtros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;background:var(--superficie);border:1px solid var(--borde);padding:19px;border-radius:5px;margin-bottom:17px}
+.campo label{display:block;color:#999;font-size:10px;margin-bottom:8px}
+.campo select,.campo input{width:100%;background:#111;color:#eee;border:1px solid #3a3a3a;padding:11px;border-radius:4px;font-size:11px;outline:none}
+.campo select:focus,.campo input:focus{border-color:var(--dorado)}
+.boton{background:#27231b;color:var(--dorado);border:1px solid #574b35;padding:11px 16px;border-radius:4px;font-size:10px;cursor:pointer;transition:.2s}
+.boton:hover{background:#373023}
+.graficas-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grafica{background:var(--superficie);border:1px solid var(--borde);border-radius:5px;padding:22px;min-width:0}
+.grafica-cabecera{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.grafica h3{font-size:12px;font-weight:500}
+.grafica small{color:#888;font-size:10px}
+.grafica canvas{width:100%;height:240px;display:block}
+.resumen-turnos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.turno-card{background:#141414;border:1px solid #303030;padding:15px;border-radius:4px}
+.turno-card span{display:block;color:#999;font-size:10px;margin-bottom:9px}
+.turno-card strong{font-size:20px;font-weight:400}
+.turno-card small{display:block;color:#777;font-size:9px;margin-top:6px}
+.tabla-contenedor{overflow-x:auto;background:var(--superficie);border:1px solid var(--borde);border-radius:5px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{background:#151515;color:#b9a47c;font-size:10px;font-weight:500;text-align:left;padding:15px;border-bottom:1px solid #353535}
+td{padding:14px 15px;border-bottom:1px solid #292929;color:#ccc;font-size:11px}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#202020}
+.etiqueta-turno{display:inline-block;padding:5px 8px;border-radius:3px;background:#29251d;color:var(--dorado);font-size:9px}
+.estado-tabla{color:var(--verde)}
+.panel-dos{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:28px}
+.panel{background:var(--superficie);border:1px solid var(--borde);border-radius:5px;padding:24px}
+.panel h3{font-size:13px;font-weight:500;margin-bottom:12px}
+.panel p{color:#929292;font-size:11px;line-height:1.9}
+.mensaje{padding:15px;background:#191919;border:1px solid #343434;border-radius:4px;color:#aaa;font-size:11px;line-height:1.7}
+
+/* REPORTE SEMANAL */
+.reporte-controles{display:flex;align-items:end;gap:13px;flex-wrap:wrap;padding:19px;background:var(--superficie);border:1px solid var(--borde);border-radius:5px;margin-bottom:18px}
+.reporte-controles .campo{min-width:200px}
+.reporte-resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.reporte-dato{background:#191919;border:1px solid #303030;padding:16px;border-radius:5px}
+.reporte-dato span{display:block;color:#999;font-size:10px;margin-bottom:10px}
+.reporte-dato strong{font-size:23px;font-weight:400;color:var(--dorado)}
+.reporte-encabezado{margin-bottom:16px}
+.reporte-encabezado h2{font-size:19px;margin-bottom:8px}
+.reporte-encabezado p{color:#999;font-size:11px;line-height:1.8;margin-bottom:4px}
+.reporte-graficas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.reporte-grafica{background:#191919;border:1px solid #303030;border-radius:5px;padding:12px;min-width:0}
+.reporte-grafica h3{font-size:10px;font-weight:600;margin-bottom:8px;color:var(--dorado)}
+.reporte-grafica canvas{display:block;width:100%;height:175px}
+.reporte-tabla{overflow-x:auto;background:var(--superficie);border:1px solid var(--borde);border-radius:5px}
+.reporte-tabla table{min-width:900px}
+.reporte-tabla td{font-size:10px}
+.firma-reporte{display:flex;justify-content:space-between;gap:35px;margin-top:45px}
+.firma-reporte div{width:45%;text-align:center;border-top:1px solid #777;padding-top:8px;color:#aaa;font-size:10px}
+footer{border-top:1px solid var(--borde);padding:20px;text-align:center;color:#707070;font-size:9px;letter-spacing:1px;background:#121212}
+
+@media(max-width:1150px){
+.indicadores{grid-template-columns:repeat(2,1fr)}
+.modulos{grid-template-columns:repeat(2,1fr)}
+.filtros{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:750px){
+.layout{display:block}
+.sidebar{width:100%;min-height:auto;padding:16px}
+.logo{padding-bottom:16px}
+.menu{display:flex;flex-wrap:wrap;margin-top:10px}
+.menu-titulo,.sidebar-pie{display:none}
+.menu a{padding:10px;font-size:10px}
+.topbar{padding:14px 18px;flex-wrap:wrap}
+main{padding:25px 17px}
+.bienvenida{flex-direction:column;align-items:flex-start}
+.panel-dos,.graficas-grid{grid-template-columns:1fr}
+.lista-termometros{grid-template-columns:1fr}
+.reporte-graficas{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+.indicadores,.modulos,.filtros{grid-template-columns:1fr}
+.topbar-derecha{flex-wrap:wrap;gap:10px}
+.bienvenida h1{font-size:23px}
+.resumen-turnos,.reporte-resumen{grid-template-columns:1fr}
+}
+
+/* IMPRESIÓN: SOLO EL REPORTE */
+@page{size:letter landscape;margin:9mm}
+@media print{
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+html,body{background:#fff!important;color:#111!important;margin:0!important;padding:0!important}
+body *{visibility:hidden!important}
+#contenidoImpresion,#contenidoImpresion *{visibility:visible!important}
+#contenidoImpresion{
+position:absolute!important;left:0!important;top:0!important;
+width:100%!important;max-width:100%!important;
+padding:0!important;margin:0!important;
+background:#fff!important;color:#111!important;
+}
+.no-imprimir{display:none!important}
+#contenidoImpresion .reporte-encabezado h2{color:#111!important;font-size:17px}
+#contenidoImpresion .reporte-encabezado p{color:#333!important;font-size:9px}
+#contenidoImpresion .reporte-resumen{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin-bottom:10px!important}
+#contenidoImpresion .reporte-dato{background:#fff!important;border:1px solid #aaa!important;padding:10px!important;break-inside:avoid!important}
+#contenidoImpresion .reporte-dato span{color:#444!important;font-size:8px!important}
+#contenidoImpresion .reporte-dato strong{color:#222!important;font-size:18px!important}
+#contenidoImpresion .reporte-graficas{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:8px 0 12px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+#contenidoImpresion .reporte-grafica{background:#fff!important;border:1px solid #aaa!important;padding:8px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+#contenidoImpresion .reporte-grafica h3{color:#222!important;font-size:8px!important}
+#contenidoImpresion .reporte-grafica canvas{width:100%!important;height:135px!important}
+#contenidoImpresion .reporte-tabla{overflow:visible!important;border:1px solid #aaa!important}
+#contenidoImpresion table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:fixed!important}
+#contenidoImpresion th{background:#e8dfce!important;color:#111!important;border:1px solid #999!important;padding:5px 3px!important;font-size:7px!important}
+#contenidoImpresion td{background:#fff!important;color:#111!important;border:1px solid #bbb!important;padding:5px 3px!important;font-size:7px!important;overflow-wrap:anywhere}
+#contenidoImpresion th:nth-child(1),#contenidoImpresion td:nth-child(1){width:8%}
+#contenidoImpresion th:nth-child(2),#contenidoImpresion td:nth-child(2){width:6%}
+#contenidoImpresion th:nth-child(3),#contenidoImpresion td:nth-child(3){width:10%}
+#contenidoImpresion th:nth-child(4),#contenidoImpresion td:nth-child(4){width:10%}
+#contenidoImpresion th:nth-child(5),#contenidoImpresion td:nth-child(5){width:7%}
+#contenidoImpresion th:nth-child(6),#contenidoImpresion td:nth-child(6){width:8%}
+#contenidoImpresion th:nth-child(7),#contenidoImpresion td:nth-child(7){width:7%}
+#contenidoImpresion th:nth-child(8),#contenidoImpresion td:nth-child(8){width:13%}
+#contenidoImpresion th:nth-child(9),#contenidoImpresion td:nth-child(9){width:31%}
+#contenidoImpresion thead{display:table-header-group}
+#contenidoImpresion tr{break-inside:avoid!important;page-break-inside:avoid!important}
+#contenidoImpresion .etiqueta-turno{background:#eee!important;color:#111!important;border:1px solid #aaa!important}
+#contenidoImpresion .firma-reporte{display:flex!important;justify-content:space-between!important;gap:35px!important;margin-top:35px!important;break-inside:avoid!important}
+#contenidoImpresion .firma-reporte div{color:#111!important;border-top:1px solid #555!important}
+#contenidoImpresion .mensaje{color:#333!important;background:#fff!important;border:1px solid #aaa!important}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="logo">
+        <img src="/logo.jpeg" alt="Centro Médico Galerías" onerror="this.style.display='none'">
+        <div><h2>CENTRO MÉDICO GALERÍAS</h2><p>Ingeniería y mantenimiento</p></div>
+    </div>
+    <div class="menu-titulo">MENÚ PRINCIPAL</div>
+    <nav class="menu">
+        <a href="/" class="activo"><span class="menu-icono">▦</span>Panel principal</a>
+        <a href="#refrigeradores"><span class="menu-icono">❄</span>Refrigeradores</a>
+        <a href="#termometros"><span class="menu-icono">🌡</span>Termómetros</a>
+        <a href="#monitoreo"><span class="menu-icono">◉</span>Monitoreo</a>
+        <a href="#graficas"><span class="menu-icono">▥</span>Gráficas</a>
+        <a href="#historial"><span class="menu-icono">▤</span>Historial</a>
+        <a href="#reportes"><span class="menu-icono">▧</span>Reportes semanales</a>
+        <a href="#alertas"><span class="menu-icono">⚑</span>Alertas</a>
+    </nav>
+    <div class="sidebar-pie">CENTRO MÉDICO GALERÍAS<br>SISTEMA INSTITUCIONAL<br>Monitoreo de condiciones ambientales</div>
+</aside>
+
+<div class="contenido">
+<header class="topbar">
+    <h2>GESTIÓN DE MONITOREO</h2>
+    <div class="topbar-derecha">
+        <span id="fechaHora"></span>
+        <span class="estado-conexion" id="estadoServidor">Verificando conexión...</span>
+    </div>
+</header>
+
+<main>
+<section class="bienvenida">
+    <div><h1>Panel de control</h1><p>Sistema de Monitoreo de Temperatura y Humedad</p></div>
+    <div class="fecha" id="fechaActual">Fecha actual</div>
+</section>
+<div class="linea-acento"></div>
+
+<section class="indicadores">
+    <div class="indicador"><div class="indicador-superior"><h3>Refrigeradores registrados</h3><span class="indicador-icono">❄</span></div><strong id="totalRefrigeradores">—</strong><small>Activos con información</small></div>
+    <div class="indicador"><div class="indicador-superior"><h3>Termómetros registrados</h3><span class="indicador-icono">🌡</span></div><strong id="totalTermometros">—</strong><small>Instrumentos con información</small></div>
+    <div class="indicador"><div class="indicador-superior"><h3>Lecturas del día</h3><span class="indicador-icono">◷</span></div><strong id="totalLecturas">—</strong><small>Mediciones registradas hoy</small></div>
+    <div class="indicador"><div class="indicador-superior"><h3>Temperatura promedio</h3><span class="indicador-icono">°C</span></div><strong id="temperaturaPromedio">—</strong><small>Según el periodo seleccionado</small></div>
+</section>
+
+<section class="seccion" id="refrigeradores">
+    <div class="seccion-encabezado"><div><h2>Administración de activos</h2><p>Gestión de refrigeradores e instrumentos de medición</p></div></div>
+    <div class="modulos">
+        <article class="modulo"><div class="modulo-icono">❄</div><h3>Refrigeradores</h3><p>Consulta de equipos de almacenamiento y sus instrumentos relacionados.</p><a href="#listaTermometros">Consultar equipos →</a></article>
+        <article class="modulo" id="termometros"><div class="modulo-icono">🌡</div><h3>Termómetros</h3><p>Consulta de instrumentos, fichas técnicas, fotografías y datos de identificación.</p><a href="#listaTermometros">Consultar instrumentos →</a></article>
+        <article class="modulo" id="monitoreo"><div class="modulo-icono">◉</div><h3>Captura de lecturas</h3><p>Acceso a las fichas individuales para registrar mediciones en los tres turnos.</p><a href="#listaTermometros">Abrir instrumentos →</a></article>
+    </div>
+</section>
+
+<section class="seccion" id="listaTermometros">
+    <div class="seccion-encabezado"><div><h2>Termómetros registrados</h2><p>Selecciona un instrumento para consultar su ficha y acceder al monitoreo.</p></div></div>
+    <div class="lista-termometros" id="listadoTermometros"><div class="lista-vacia">Consultando instrumentos registrados...</div></div>
+</section>
+
+<section class="seccion" id="graficas">
+    <div class="seccion-encabezado">
+        <div><h2>Análisis de monitoreo</h2><p>Visualización de las mediciones almacenadas en Airtable.</p></div>
+        <button class="boton" onclick="cargarPanel()">↻ Actualizar datos</button>
+    </div>
+    <div class="filtros">
+        <div class="campo"><label for="filtroTermometro">Termómetro</label><select id="filtroTermometro"><option value="">Todos los termómetros</option></select></div>
+        <div class="campo"><label for="filtroRefrigerador">Refrigerador</label><select id="filtroRefrigerador"><option value="">Todos los refrigeradores</option></select></div>
+        <div class="campo"><label for="fechaInicio">Desde</label><input type="date" id="fechaInicio"></div>
+        <div class="campo"><label for="fechaFin">Hasta</label><input type="date" id="fechaFin"></div>
+        <div class="campo"><label for="filtroTurno">Turno</label><select id="filtroTurno"><option value="">Todos los turnos</option><option value="Mañana">Mañana</option><option value="Tarde">Tarde</option><option value="Noche">Noche</option></select></div>
+        <div class="campo" style="display:flex;align-items:end"><button class="boton" style="width:100%" onclick="aplicarFiltros()">Aplicar filtros</button></div>
+        <div class="campo" style="display:flex;align-items:end"><button class="boton" style="width:100%" onclick="limpiarFiltros()">Limpiar filtros</button></div>
+    </div>
+    <div class="graficas-grid">
+        <div class="grafica"><div class="grafica-cabecera"><h3>Temperatura registrada</h3><small>°C</small></div><canvas id="graficaTemperatura"></canvas><div id="sinTemperatura" class="mensaje" style="display:none">No hay mediciones de temperatura para los filtros seleccionados.</div></div>
+        <div class="grafica"><div class="grafica-cabecera"><h3>Humedad registrada</h3><small>%</small></div><canvas id="graficaHumedad"></canvas><div id="sinHumedad" class="mensaje" style="display:none">No hay mediciones de humedad para los filtros seleccionados.</div></div>
+    </div>
+    <div class="grafica" style="margin-top:15px">
+        <div class="grafica-cabecera"><h3>Resumen por turno</h3><small>Promedios de las mediciones filtradas</small></div>
+        <div class="resumen-turnos">
+            <div class="turno-card"><span>MAÑANA</span><strong id="promedioManana">—</strong><small id="cantidadManana">0 mediciones</small></div>
+            <div class="turno-card"><span>TARDE</span><strong id="promedioTarde">—</strong><small id="cantidadTarde">0 mediciones</small></div>
+            <div class="turno-card"><span>NOCHE</span><strong id="promedioNoche">—</strong><small id="cantidadNoche">0 mediciones</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion" id="historial">
+    <div class="seccion-encabezado"><div><h2>Historial de mediciones</h2><p>Registros de temperatura y humedad con sus responsables y observaciones.</p></div><small id="totalHistorial" style="color:#999">0 registros</small></div>
+    <div class="tabla-contenedor">
+        <table>
+            <thead><tr><th>Fecha y hora</th><th>Termómetro</th><th>Refrigerador</th><th>Turno</th><th>Temperatura</th><th>Humedad</th><th>Responsable</th><th>Observaciones</th></tr></thead>
+            <tbody id="tablaHistorial"><tr><td colspan="8">Consultando historial...</td></tr></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="seccion" id="reportes">
+    <div class="seccion-encabezado"><div><h2>Reportes semanales</h2><p>Consulta, genera e imprime los registros semanales de monitoreo ambiental.</p></div></div>
+    <div class="reporte-controles no-imprimir">
+        <div class="campo"><label for="semanaReporte">Seleccionar semana</label><input type="week" id="semanaReporte"></div>
+        <button class="boton" onclick="generarReporteSemanal()">Generar reporte</button>
+        <button class="boton" onclick="imprimirReporte()">Imprimir reporte</button>
+    </div>
+
+    <div id="contenidoImpresion">
+        <div class="reporte-encabezado">
+            <h2>CENTRO MÉDICO GALERÍAS</h2>
+            <p>ÁREA DE INGENIERÍA Y MANTENIMIENTO<br>REPORTE SEMANAL DE MONITOREO DE TEMPERATURA Y HUMEDAD</p>
+            <p id="periodoReporte">Periodo: —</p>
+            <p id="fechaGeneracionReporte">Fecha de generación: —</p>
+        </div>
+
+        <div class="reporte-resumen">
+            <div class="reporte-dato"><span>TOTAL DE MEDICIONES</span><strong id="reporteTotal">0</strong></div>
+            <div class="reporte-dato"><span>PROMEDIO DE TEMPERATURA</span><strong id="reporteTemperatura">—</strong></div>
+            <div class="reporte-dato"><span>PROMEDIO DE HUMEDAD</span><strong id="reporteHumedad">—</strong></div>
+        </div>
+
+        <div class="reporte-graficas">
+            <div class="reporte-grafica">
+                <h3>COMPORTAMIENTO DE TEMPERATURA (°C)</h3>
+                <canvas id="reporteGraficaTemperatura"></canvas>
+                <div id="sinReporteTemperatura" class="mensaje" style="display:none">Sin mediciones de temperatura durante esta semana.</div>
+            </div>
+            <div class="reporte-grafica">
+                <h3>COMPORTAMIENTO DE HUMEDAD (%)</h3>
+                <canvas id="reporteGraficaHumedad"></canvas>
+                <div id="sinReporteHumedad" class="mensaje" style="display:none">Sin mediciones de humedad durante esta semana.</div>
+            </div>
+        </div>
+
+        <div class="reporte-tabla">
+            <table>
+                <thead><tr><th>Fecha</th><th>Hora</th><th>Termómetro</th><th>Refrigerador</th><th>Turno</th><th>Temperatura</th><th>Humedad</th><th>Responsable</th><th>Observaciones</th></tr></thead>
+                <tbody id="tablaReporteSemanal"><tr><td colspan="9">Selecciona una semana para generar el reporte.</td></tr></tbody>
+            </table>
+        </div>
+        <div class="firma-reporte"><div>Responsable del monitoreo</div><div>Revisión y autorización</div></div>
+    </div>
+</section>
+
+<section class="seccion" id="alertas">
+    <div class="seccion-encabezado"><div><h2>Control de alertas</h2><p>Estado de configuración del sistema de alertas.</p></div></div>
+    <div class="mensaje">El sistema todavía no tiene límites de temperatura y humedad configurados. Por seguridad, no se clasifican mediciones como normales o fuera de rango hasta que se definan los valores correspondientes para cada equipo.</div>
+</section>
+
+<section class="panel-dos">
+    <div class="panel"><h3>Control de temperatura</h3><p>Consulta la evolución de las temperaturas registradas en cada refrigerador y conserva el historial de mediciones.</p></div>
+    <div class="panel"><h3>Control de humedad</h3><p>Consulta los porcentajes de humedad registrados por los instrumentos que cuentan con esta función.</p></div>
+</section>
+</main>
+<footer>CENTRO MÉDICO GALERÍAS | SISTEMA DE MONITOREO DE TEMPERATURA Y HUMEDAD</footer>
+</div>
+</div>
+
+<script>
+let todosLosRegistros=[];
+let termometrosGlobales=[];
+let refrigeradoresGlobales=[];
+let registrosFiltrados=[];
+
+function escaparHTML(valor){
+    return String(valor??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function fechaLocal(fecha){
+    if(!fecha)return "";
+    const d=new Date(fecha);
+    if(Number.isNaN(d.getTime()))return "";
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+
+function formatearFecha(fecha){
+    if(!fecha)return "—";
+    const d=new Date(fecha);
+    if(Number.isNaN(d.getTime()))return "—";
+    return d.toLocaleString("es-MX",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+
+function actualizarFecha(){
+    const ahora=new Date();
+    document.getElementById("fechaHora").textContent=ahora.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+    document.getElementById("fechaActual").textContent=ahora.toLocaleDateString("es-MX",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+actualizarFecha();
+setInterval(actualizarFecha,30000);
+
+function nombreTermometro(id){
+    const t=termometrosGlobales.find(x=>x.id===id);
+    if(!t)return "Termómetro no identificado";
+    return t.campos["Número de identificación"]||t.campos["ID del termómetro"]||"Termómetro";
+}
+
+function nombreRefrigerador(id){
+    const r=refrigeradoresGlobales.find(x=>x.id===id);
+    if(!r)return "No especificado";
+    return r.campos["Nombre del refrigerador"]||r.campos["Número de activo fijo"]||"Refrigerador";
+}
+
+function mostrarTermometros(registros){
+    const listado=document.getElementById("listadoTermometros");
+    if(!registros.length){
+        listado.innerHTML='<div class="lista-vacia">Todavía no hay termómetros registrados con información en Airtable.</div>';
+        return;
+    }
+    listado.innerHTML=registros.map(registro=>{
+        const c=registro.campos||{};
+        const identificacion=c["Número de identificación"]||c["ID del termómetro"]||`Termómetro ${registro.id.slice(-5)}`;
+        return `<article class="termometro-item">
+            <div class="termometro-info">
+                <h3>${escaparHTML(identificacion)}</h3>
+                <p>${escaparHTML(c["Tipo de instrumento"]||"Instrumento de medición")}<br>
+                ${escaparHTML(c["Marca"]||"Marca no especificada")} · ${escaparHTML(c["Modelo"]||"Modelo no especificado")}</p>
+                <span class="termometro-estado">${escaparHTML(c["Estado del termómetro"]||"Estado no especificado")}</span>
+            </div>
+            <a class="termometro-abrir" href="/ficha-termometro.html?id=${encodeURIComponent(registro.id)}">Abrir ficha →</a>
+        </article>`;
+    }).join("");
+}
+
+function llenarFiltros(){
+    const filtroT=document.getElementById("filtroTermometro");
+    const filtroR=document.getElementById("filtroRefrigerador");
+    const valorT=filtroT.value;
+    const valorR=filtroR.value;
+    filtroT.innerHTML='<option value="">Todos los termómetros</option>';
+    filtroR.innerHTML='<option value="">Todos los refrigeradores</option>';
+
+    termometrosGlobales.forEach(t=>{
+        const nombre=t.campos["Número de identificación"]||t.campos["ID del termómetro"]||t.id;
+        filtroT.add(new Option(nombre,t.id));
+    });
+    refrigeradoresGlobales.forEach(r=>{
+        const nombre=r.campos["Nombre del refrigerador"]||r.campos["Número de activo fijo"]||r.id;
+        filtroR.add(new Option(nombre,r.id));
+    });
+    filtroT.value=valorT;
+    filtroR.value=valorR;
+}
+
+function obtenerPromedio(registros,campo){
+    const valores=registros.map(r=>Number(r.campos[campo])).filter(v=>Number.isFinite(v));
+    if(!valores.length)return null;
+    return valores.reduce((a,b)=>a+b,0)/valores.length;
+}
+
+function actualizarIndicadores(registros){
+    const hoy=fechaLocal(new Date());
+    const lecturasHoy=registros.filter(r=>fechaLocal(r.campos["Fecha y hora"])===hoy);
+    document.getElementById("totalLecturas").textContent=lecturasHoy.length;
+    const promedio=obtenerPromedio(registros,"Temperatura (°C)");
+    document.getElementById("temperaturaPromedio").textContent=promedio===null?"—":promedio.toFixed(1)+"°";
+}
+
+function aplicarFiltros(){
+    const termometro=document.getElementById("filtroTermometro").value;
+    const refrigerador=document.getElementById("filtroRefrigerador").value;
+    const desde=document.getElementById("fechaInicio").value;
+    const hasta=document.getElementById("fechaFin").value;
+    const turno=document.getElementById("filtroTurno").value;
+
+    registrosFiltrados=todosLosRegistros.filter(r=>{
+        const c=r.campos||{};
+        const fecha=fechaLocal(c["Fecha y hora"]);
+        const idsT=c["Termómetro relacionado"]||[];
+        const idsR=c["Refrigerador relacionado"]||[];
+        if(termometro&&!idsT.includes(termometro))return false;
+        if(refrigerador&&!idsR.includes(refrigerador))return false;
+        if(turno&&c["Turno"]!==turno)return false;
+        if(desde&&(!fecha||fecha<desde))return false;
+        if(hasta&&(!fecha||fecha>hasta))return false;
+        return true;
+    });
+
+    registrosFiltrados.sort((a,b)=>new Date(b.campos["Fecha y hora"]||0)-new Date(a.campos["Fecha y hora"]||0));
+    actualizarAnalisis();
+}
+
+function limpiarFiltros(){
+    document.getElementById("filtroTermometro").value="";
+    document.getElementById("filtroRefrigerador").value="";
+    document.getElementById("fechaInicio").value="";
+    document.getElementById("fechaFin").value="";
+    document.getElementById("filtroTurno").value="";
+    aplicarFiltros();
+}
+
+function actualizarAnalisis(){
+    const registros=registrosFiltrados;
+    actualizarIndicadores(registros);
+    dibujarGrafica("graficaTemperatura",registros,"Temperatura (°C)","#c3a875","sinTemperatura",false);
+    dibujarGrafica("graficaHumedad",registros,"Humedad (%)","#83a9c9","sinHumedad",false);
+    actualizarTurnos(registros);
+    actualizarTabla(registros);
+}
+
+/* Dibuja tanto las gráficas del panel como las gráficas del reporte. */
+function dibujarGrafica(id,registros,campo,color,idMensaje,modoClaro=false){
+    const canvas=document.getElementById(id);
+    const mensaje=document.getElementById(idMensaje);
+    const datos=registros.map(r=>({fecha:r.campos["Fecha y hora"],valor:Number(r.campos[campo])}))
+        .filter(x=>x.fecha&&Number.isFinite(x.valor))
+        .sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
+
+    if(!datos.length){
+        canvas.style.display="none";
+        mensaje.style.display="block";
+        return;
+    }
+
+    canvas.style.display="block";
+    mensaje.style.display="none";
+
+    const ancho=canvas.clientWidth||500;
+    const alto=modoClaro?175:240;
+    const escala=window.devicePixelRatio||1;
+    canvas.width=ancho*escala;
+    canvas.height=alto*escala;
+
+    const ctx=canvas.getContext("2d");
+    ctx.setTransform(escala,0,0,escala,0,0);
+
+    if(modoClaro){
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(0,0,ancho,alto);
+    }
+
+    const margen={izq:43,der:15,arriba:15,abajo:35};
+    const w=ancho-margen.izq-margen.der;
+    const h=alto-margen.arriba-margen.abajo;
+    const valores=datos.map(x=>x.valor);
+    let min=Math.min(...valores),max=Math.max(...valores);
+    if(min===max){min-=1;max+=1;}
+    const espacio=(max-min)*.15;
+    min-=espacio;max+=espacio;
+
+    ctx.font="10px Arial";
+    ctx.textAlign="right";
+    ctx.textBaseline="middle";
+
+    for(let i=0;i<=4;i++){
+        const y=margen.arriba+h*i/4;
+        const valor=max-(max-min)*i/4;
+        ctx.strokeStyle=modoClaro?"#d5d5d5":"#343434";
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(margen.izq,y);ctx.lineTo(margen.izq+w,y);ctx.stroke();
+        ctx.fillStyle=modoClaro?"#333":"#888";
+        ctx.fillText(valor.toFixed(1),margen.izq-8,y);
+    }
+
+    const puntos=datos.map((d,i)=>{
+        const x=datos.length===1?margen.izq+w/2:margen.izq+w*i/(datos.length-1);
+        const y=margen.arriba+h-(d.valor-min)/(max-min)*h;
+        return {x,y,d};
+    });
+
+    if(puntos.length>1){
+        if(!modoClaro){
+            const gradiente=ctx.createLinearGradient(0,margen.arriba,0,alto);
+            gradiente.addColorStop(0,color+"35");
+            gradiente.addColorStop(1,color+"00");
+            ctx.beginPath();ctx.moveTo(puntos[0].x,margen.arriba+h);
+            puntos.forEach(p=>ctx.lineTo(p.x,p.y));
+            ctx.lineTo(puntos[puntos.length-1].x,margen.arriba+h);
+            ctx.closePath();ctx.fillStyle=gradiente;ctx.fill();
+        }
+        ctx.beginPath();
+        puntos.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+        ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    }
+
+    puntos.forEach(p=>{
+        ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);
+        ctx.fillStyle=color;ctx.fill();
+        ctx.strokeStyle=modoClaro?"#fff":"#191919";
+        ctx.lineWidth=1.5;ctx.stroke();
+    });
+
+    ctx.fillStyle=modoClaro?"#333":"#888";
+    ctx.textAlign="center";ctx.textBaseline="top";
+    const cantidad=Math.min(5,puntos.length);
+    for(let i=0;i<cantidad;i++){
+        const indice=cantidad===1?0:Math.round(i*(puntos.length-1)/(cantidad-1));
+        const p=puntos[indice];
+        const d=new Date(p.d.fecha);
+        ctx.fillText(d.toLocaleDateString("es-MX",{day:"2-digit",month:"2-digit"}),p.x,alto-25);
+    }
+}
+
+function actualizarTurnos(registros){
+    const turnos=["Mañana","Tarde","Noche"];
+    const ids=["Manana","Tarde","Noche"];
+    turnos.forEach((turno,i)=>{
+        const grupo=registros.filter(r=>r.campos["Turno"]===turno);
+        const promedio=obtenerPromedio(grupo,"Temperatura (°C)");
+        document.getElementById("promedio"+ids[i]).textContent=promedio===null?"—":promedio.toFixed(1)+" °C";
+        document.getElementById("cantidad"+ids[i]).textContent=grupo.length+" mediciones";
+    });
+}
+
+function actualizarTabla(registros){
+    const tabla=document.getElementById("tablaHistorial");
+    document.getElementById("totalHistorial").textContent=registros.length+" registros";
+    if(!registros.length){
+        tabla.innerHTML='<tr><td colspan="8">No hay mediciones para los filtros seleccionados.</td></tr>';
+        return;
+    }
+    tabla.innerHTML=registros.map(r=>{
+        const c=r.campos||{};
+        const idT=(c["Termómetro relacionado"]||[])[0];
+        const idR=(c["Refrigerador relacionado"]||[])[0];
+        const temperatura=c["Temperatura (°C)"];
+        const humedad=c["Humedad (%)"];
+        return `<tr>
+            <td>${escaparHTML(formatearFecha(c["Fecha y hora"]))}</td>
+            <td>${escaparHTML(nombreTermometro(idT))}</td>
+            <td>${escaparHTML(nombreRefrigerador(idR))}</td>
+            <td><span class="etiqueta-turno">${escaparHTML(c["Turno"]||"—")}</span></td>
+            <td>${temperatura===undefined?"—":escaparHTML(temperatura+" °C")}</td>
+            <td>${humedad===undefined?"—":escaparHTML(humedad+" %")}</td>
+            <td>${escaparHTML(c["Responsable"]||"—")}</td>
+            <td>${escaparHTML(c["Observaciones"]||"—")}</td>
+        </tr>`;
+    }).join("");
+}
+
+/* SEMANAS ISO: LUNES A DOMINGO */
+function obtenerSemanaActual(){
+    const hoy=new Date();
+    const fecha=new Date(Date.UTC(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()));
+    fecha.setUTCDate(fecha.getUTCDate()+(4-(fecha.getUTCDay()||7)));
+    const inicio=new Date(Date.UTC(fecha.getUTCFullYear(),0,1));
+    const numeroSemana=Math.ceil((((fecha-inicio)/86400000)+1)/7);
+    return fecha.getUTCFullYear()+"-W"+String(numeroSemana).padStart(2,"0");
+}
+
+function obtenerRangoSemana(valor){
+    const coincidencia=/^(\d{4})-W(\d{2})$/.exec(valor);
+    if(!coincidencia)return null;
+    const anio=Number(coincidencia[1]),semana=Number(coincidencia[2]);
+    if(semana<1||semana>53)return null;
+
+    const cuatroEnero=new Date(Date.UTC(anio,0,4));
+    const dia=cuatroEnero.getUTCDay()||7;
+    const lunes=new Date(cuatroEnero);
+    lunes.setUTCDate(cuatroEnero.getUTCDate()-dia+1+(semana-1)*7);
+    const domingo=new Date(lunes);
+    domingo.setUTCDate(lunes.getUTCDate()+6);
+
+    function convertirFecha(d){
+        return [d.getUTCFullYear(),String(d.getUTCMonth()+1).padStart(2,"0"),String(d.getUTCDate()).padStart(2,"0")].join("-");
+    }
+    return {inicio:convertirFecha(lunes),fin:convertirFecha(domingo)};
+}
+
+function mostrarFechaReporte(fecha){
+    const partes=fecha.split("-");
+    return partes[2]+"/"+partes[1]+"/"+partes[0];
+}
+
+function generarReporteSemanal(){
+    if(!todosLosRegistros.length){
+        alert("Todavía no hay mediciones disponibles para generar el reporte.");
+        return false;
+    }
+
+    const semana=document.getElementById("semanaReporte").value;
+    if(!semana){alert("Selecciona la semana que deseas consultar.");return false;}
+
+    const rango=obtenerRangoSemana(semana);
+    if(!rango){alert("La semana seleccionada no es válida.");return false;}
+
+    const registros=todosLosRegistros.filter(r=>{
+        const fecha=fechaLocal(r.campos["Fecha y hora"]);
+        return fecha&&fecha>=rango.inicio&&fecha<=rango.fin;
+    }).sort((a,b)=>new Date(a.campos["Fecha y hora"])-new Date(b.campos["Fecha y hora"]));
+
+    const promedioTemperatura=obtenerPromedio(registros,"Temperatura (°C)");
+    const promedioHumedad=obtenerPromedio(registros,"Humedad (%)");
+
+    document.getElementById("periodoReporte").textContent="Periodo: "+mostrarFechaReporte(rango.inicio)+" al "+mostrarFechaReporte(rango.fin);
+    document.getElementById("fechaGeneracionReporte").textContent="Fecha de generación: "+new Date().toLocaleString("es-MX");
+    document.getElementById("reporteTotal").textContent=registros.length;
+    document.getElementById("reporteTemperatura").textContent=promedioTemperatura===null?"—":promedioTemperatura.toFixed(2)+" °C";
+    document.getElementById("reporteHumedad").textContent=promedioHumedad===null?"—":promedioHumedad.toFixed(2)+" %";
+
+    /* Las gráficas del reporte se dibujan con los datos de esa semana,
+       independientemente de los filtros de la pantalla principal. */
+    dibujarGrafica("reporteGraficaTemperatura",registros,"Temperatura (°C)","#bd8424","sinReporteTemperatura",true);
+    dibujarGrafica("reporteGraficaHumedad",registros,"Humedad (%)","#2479b5","sinReporteHumedad",true);
+
+    const tabla=document.getElementById("tablaReporteSemanal");
+    if(!registros.length){
+        tabla.innerHTML='<tr><td colspan="9">No existen mediciones registradas durante esta semana.</td></tr>';
+        return true;
+    }
+
+    tabla.innerHTML=registros.map(r=>{
+        const c=r.campos||{};
+        const fecha=c["Fecha y hora"]?new Date(c["Fecha y hora"]):null;
+        const fechaTexto=fecha?fecha.toLocaleDateString("es-MX"):"—";
+        const horaTexto=fecha?fecha.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}):"—";
+        const idT=(c["Termómetro relacionado"]||[])[0];
+        const idR=(c["Refrigerador relacionado"]||[])[0];
+
+        return `<tr>
+            <td>${escaparHTML(fechaTexto)}</td>
+            <td>${escaparHTML(horaTexto)}</td>
+            <td>${escaparHTML(nombreTermometro(idT))}</td>
+            <td>${escaparHTML(nombreRefrigerador(idR))}</td>
+            <td>${escaparHTML(c["Turno"]||"—")}</td>
+            <td>${c["Temperatura (°C)"]===undefined?"—":escaparHTML(c["Temperatura (°C)"]+" °C")}</td>
+            <td>${c["Humedad (%)"]===undefined?"—":escaparHTML(c["Humedad (%)"]+" %")}</td>
+            <td>${escaparHTML(c["Responsable"]||"—")}</td>
+            <td>${escaparHTML(c["Observaciones"]||"—")}</td>
+        </tr>`;
+    }).join("");
+
+    return true;
+}
+
+function imprimirReporte(){
+    const generado=generarReporteSemanal();
+    if(!generado)return;
+
+    /* Espera a que el navegador termine de pintar las gráficas antes de imprimir. */
+    requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>window.print());
+    });
+}
+
+/* CARGA DEL PANEL */
+async function cargarPanel(){
+    const estado=document.getElementById("estadoServidor");
+    estado.textContent="Actualizando...";
+    estado.classList.remove("error");
+
+    try{
+        const [respR,respT]=await Promise.all([
+            fetch("/api/refrigeradores"),
+            fetch("/api/termometros")
+        ]);
+
+        if(!respR.ok||!respT.ok)throw new Error("No fue posible consultar los activos.");
+
+        const [datosR,datosT]=await Promise.all([respR.json(),respT.json()]);
+        if(!datosR.correcto||!datosT.correcto)throw new Error("La respuesta del servidor no fue correcta.");
+
+        refrigeradoresGlobales=(datosR.datos||[]).filter(r=>Object.keys(r.campos||{}).length>0);
+        termometrosGlobales=(datosT.datos||[]).filter(r=>Object.keys(r.campos||{}).length>0);
+
+        document.getElementById("totalRefrigeradores").textContent=refrigeradoresGlobales.length;
+        document.getElementById("totalTermometros").textContent=termometrosGlobales.length;
+
+        mostrarTermometros(termometrosGlobales);
+        llenarFiltros();
+
+        const respuestas=await Promise.all(
+            termometrosGlobales.map(t=>
+                fetch("/api/registros/"+encodeURIComponent(t.id)).then(async r=>{
+                    if(!r.ok)throw new Error("Error al consultar mediciones.");
+                    return r.json();
+                })
+            )
+        );
+
+        todosLosRegistros=[];
+        respuestas.forEach(respuesta=>{
+            if(respuesta.correcto&&Array.isArray(respuesta.datos))todosLosRegistros.push(...respuesta.datos);
+        });
+
+        todosLosRegistros=[...new Map(todosLosRegistros.map(r=>[r.id,r])).values()];
+
+        aplicarFiltros();
+        generarReporteSemanal();
+
+        estado.textContent="Sistema conectado";
+        estado.classList.remove("error");
+    }catch(error){
+        console.error(error);
+        estado.textContent="Sin conexión";
+        estado.classList.add("error");
+        document.getElementById("listadoTermometros").innerHTML='<div class="lista-vacia">No fue posible consultar los instrumentos. Verifica que el servidor esté funcionando.</div>';
+        document.getElementById("tablaHistorial").innerHTML='<tr><td colspan="8">No fue posible consultar los registros.</td></tr>';
+    }
+}
+
+document.getElementById("semanaReporte").value=obtenerSemanaActual();
+
+document.getElementById("semanaReporte").addEventListener("change",generarReporteSemanal);
+
+window.addEventListener("resize",()=>{
+    if(registrosFiltrados.length)actualizarAnalisis();
+});
+
+cargarPanel();
+</script>
+</body>
+</html>

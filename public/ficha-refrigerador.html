@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ficha del Refrigerador | Centro Médico Galerías</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f5f9;
+    color: #263445;
+}
+
+header {
+    background: #102b46;
+    color: white;
+    padding: 22px 35px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.logo {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    background: white;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 21px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #cbd8e5;
+    font-size: 13px;
+}
+
+.contenedor {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.encabezado-ficha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.encabezado-ficha h2 {
+    margin: 0;
+    color: #173c5b;
+}
+
+.botones {
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-volver {
+    background: #dce7f0;
+    color: #173c5b;
+}
+
+.btn-imprimir {
+    background: #1769aa;
+    color: white;
+}
+
+.tarjeta {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.titulo-seccion {
+    color: #1769aa;
+    font-size: 16px;
+    font-weight: bold;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
+
+.datos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.campo small {
+    display: block;
+    color: #758397;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.campo strong {
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.fotografia {
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    margin: 15px auto 0;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.estado {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 13px;
+}
+
+.mensaje {
+    text-align: center;
+    padding: 35px;
+    color: #64748b;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #8290a0;
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    header {
+        padding: 18px;
+    }
+
+    .datos {
+        grid-template-columns: 1fr;
+    }
+
+    .contenedor {
+        margin-top: 20px;
+    }
+}
+
+@media print {
+    body {
+        background: white;
+    }
+
+    header {
+        background: white;
+        color: #102b46;
+        border-bottom: 2px solid #102b46;
+    }
+
+    header p {
+        color: #526477;
+    }
+
+    .botones {
+        display: none;
+    }
+
+    .tarjeta {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        break-inside: avoid;
+    }
+
+    .contenedor {
+        margin: 15px auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="/img/fondo.jfif" class="logo" alt="Logo del hospital">
+
+    <div>
+        <h1>CENTRO MÉDICO GALERÍAS</h1>
+        <p>INGENIERÍA Y MANTENIMIENTO</p>
+    </div>
+</header>
+
+<main class="contenedor">
+
+    <div class="encabezado-ficha">
+        <h2>Ficha técnica del refrigerador</h2>
+
+        <div class="botones">
+            <button class="btn-volver" onclick="history.back()">
+                Volver
+            </button>
+
+            <button class="btn-imprimir" onclick="window.print()">
+                Imprimir ficha
+            </button>
+        </div>
+    </div>
+
+    <div id="contenido">
+
+        <div class="tarjeta mensaje">
+            Consultando información del refrigerador...
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    Sistema de Monitoreo de Temperatura y Humedad
+    <br>
+    Centro Médico Galerías
+</footer>
+
+<script>
+
+const parametros = new URLSearchParams(window.location.search);
+const refrigeradorId = parametros.get("id");
+
+function mostrarCampo(titulo, valor) {
+
+    return `
+        <div class="campo">
+            <small>${titulo}</small>
+            <strong>${valor || "No especificado"}</strong>
+        </div>
+    `;
+}
+
+async function cargarRefrigerador() {
+
+    const contenido = document.getElementById("contenido");
+
+    if (!refrigeradorId) {
+        contenido.innerHTML = `
+            <div class="tarjeta mensaje">
+                No se proporcionó el identificador del refrigerador.
+            </div>
+        `;
+        return;
+    }
+
+    try {
+
+        const respuesta = await fetch(
+            `/api/refrigerador/${encodeURIComponent(refrigeradorId)}`
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.correcto) {
+            throw new Error("No se encontró el refrigerador.");
+        }
+
+        const campos = resultado.campos;
+
+        const fotografia = campos["Fotografía del refrigerador"];
+
+        let imagen = "";
+
+        if (fotografia && fotografia.length > 0) {
+            imagen = `
+                <img
+                    class="fotografia"
+                    src="${fotografia[0].url}"
+                    alt="Fotografía del refrigerador"
+                >
+            `;
+        }
+
+        const estado = campos["Estado actual"] || "No especificado";
+
+        contenido.innerHTML = `
+
+            <div class="tarjeta">
+
+                <div class="titulo-seccion">
+                    Identificación del activo
+                </div>
+
+                <div class="datos">
+
+                    ${mostrarCampo(
+                        "Número de activo fijo",
+                        campos["Número de activo fijo"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Nombre del refrigerador",
+                        campos["Nombre del refrigerador"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Marca",
+                        campos["Marca"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Modelo",
+                        campos["Modelo"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Número de serie",
+                        campos["Número de serie"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Ubicación / Área",
+                        campos["Ubicación / Área"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Servicio responsable",
+                        campos["Servicio responsable"]
+                    )}
+
+                    ${mostrarCampo(
+                        "Responsable",
+                        campos["Responsable"]
+                    )}
+
+                </div>
+
+            </div>
+
+            <div class="tarjeta">
+
+                <div class="titulo-seccion">
+                    Estado del refrigerador
+                </div>
+
+                <span class="estado">
+                    ${estado}
+                </span>
+
+                <div style="margin-top:20px">
+                    ${mostrarCampo(
+                        "Observaciones",
+                        campos["Observaciones"]
+                    )}
+                </div>
+
+            </div>
+
+            <div class="tarjeta">
+
+                <div class="titulo-seccion">
+                    Fotografía del activo
+                </div>
+
+                ${imagen || '<p>No hay fotografía registrada.</p>'}
+
+            </div>
+
+        `;
+
+    } catch (error) {
+
+        contenido.innerHTML = `
+            <div class="tarjeta mensaje">
+                No fue posible cargar la información del refrigerador.
+                <br><br>
+                Verifica que el identificador sea correcto.
+            </div>
+        `;
+
+        console.error(error);
+
+    }
+}
+
+cargarRefrigerador();
+
+</script>
+
+</body>
+</html>
