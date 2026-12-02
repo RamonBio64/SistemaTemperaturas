@@ -29,7 +29,7 @@ const AIRTABLE_TOKEN = process.env.AIRTABLE_TOKEN;
 const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
 
 if (!AIRTABLE_TOKEN || !AIRTABLE_BASE_ID) {
-    console.error("Faltan las credenciales de Airtable en .env");
+    console.error("Faltan las credenciales de Airtable.");
     process.exit(1);
 }
 
@@ -62,11 +62,20 @@ const subirArchivo = multer({
 const CLAVE_CAPTURA = process.env.CLAVE_CAPTURA;
 const TOKEN_SESION_SECRET = process.env.TOKEN_SESION_SECRET;
 
+// Diagnóstico seguro: nunca muestra los valores de las claves.
+console.log("CONFIGURACIÓN DE CAPTURA:", {
+    claveCapturaConfigurada: Boolean(
+        CLAVE_CAPTURA && CLAVE_CAPTURA.trim()
+    ),
+    secretoSesionConfigurado: Boolean(
+        TOKEN_SESION_SECRET && TOKEN_SESION_SECRET.trim()
+    )
+});
+
 const DURACION_SESION = 8 * 60 * 60 * 1000;
 
 // Intentos de acceso por dirección IP
 const intentosAcceso = new Map();
-
 
 // =====================================
 // FUNCIONES AUXILIARES
@@ -83,7 +92,6 @@ function responderError(res, error) {
 
 }
 
-
 function camposPublicosTermometro(campos) {
 
     const copia = { ...campos };
@@ -94,7 +102,6 @@ function camposPublicosTermometro(campos) {
     return copia;
 
 }
-
 
 function compararSeguro(valor1, valor2) {
 
@@ -111,7 +118,6 @@ function compararSeguro(valor1, valor2) {
     return crypto.timingSafeEqual(hash1, hash2);
 
 }
-
 
 // =====================================
 // GENERAR TOKEN DE SESIÓN
@@ -136,7 +142,6 @@ function generarToken() {
     return `${payload}.${firma}`;
 
 }
-
 
 // =====================================
 // VERIFICAR TOKEN DE SESIÓN
@@ -185,7 +190,6 @@ function verificarToken(token) {
 
 }
 
-
 // =====================================
 // PROTEGER RUTAS DE CAPTURA
 // =====================================
@@ -193,7 +197,6 @@ function verificarToken(token) {
 function requiereAutorizacion(req, res, next) {
 
     const encabezado = req.headers.authorization || "";
-
     const partes = encabezado.split(" ");
 
     if (
@@ -213,7 +216,6 @@ function requiereAutorizacion(req, res, next) {
 
 }
 
-
 // =====================================
 // COMPROBAR SERVIDOR
 // =====================================
@@ -227,7 +229,6 @@ app.get("/api/estado", (req, res) => {
 
 });
 
-
 // =====================================
 // INICIAR SESIÓN CON CONTRASEÑA GENERAL
 // =====================================
@@ -236,7 +237,12 @@ app.post("/api/acceso", (req, res) => {
 
     try {
 
-        if (!CLAVE_CAPTURA || !TOKEN_SESION_SECRET) {
+        if (
+            !CLAVE_CAPTURA ||
+            !CLAVE_CAPTURA.trim() ||
+            !TOKEN_SESION_SECRET ||
+            !TOKEN_SESION_SECRET.trim()
+        ) {
 
             return res.status(503).json({
                 correcto: false,
@@ -246,7 +252,6 @@ app.post("/api/acceso", (req, res) => {
         }
 
         const ip = req.ip;
-
         const ahora = Date.now();
 
         let registro = intentosAcceso.get(ip);
@@ -316,7 +321,6 @@ app.post("/api/acceso", (req, res) => {
 
 });
 
-
 // =====================================
 // CONSULTAR REFRIGERADORES
 // =====================================
@@ -347,7 +351,6 @@ app.get("/api/refrigeradores", async (req, res) => {
 
 });
 
-
 // =====================================
 // CONSULTAR UN REFRIGERADOR
 // =====================================
@@ -375,7 +378,6 @@ app.get("/api/refrigerador/:id", async (req, res) => {
     }
 
 });
-
 
 // =====================================
 // CONSULTAR TERMÓMETROS
@@ -407,7 +409,6 @@ app.get("/api/termometros", async (req, res) => {
 
 });
 
-
 // =====================================
 // CONSULTAR UN TERMÓMETRO
 // =====================================
@@ -436,7 +437,6 @@ app.get("/api/termometro/:id", async (req, res) => {
 
 });
 
-
 // =====================================
 // CONSULTAR REGISTROS DE TEMPERATURA
 // =====================================
@@ -446,9 +446,6 @@ app.get("/api/registros/:termometroId", async (req, res) => {
     try {
 
         const termometroId = req.params.termometroId;
-
-        // Consultar registros y filtrar por el ID
-        // del termómetro relacionado.
 
         const registros = await base(TABLA_REGISTROS)
             .select()
@@ -480,7 +477,6 @@ app.get("/api/registros/:termometroId", async (req, res) => {
     }
 
 });
-
 
 // =====================================
 // GUARDAR UNA MEDICIÓN
@@ -516,7 +512,7 @@ app.post(
 
             }
 
-            // Aceptar los tres turnos de medición
+            // Aceptar los tres turnos
 
             if (!["Mañana", "Tarde", "Noche"].includes(turno)) {
 
@@ -610,7 +606,7 @@ app.post(
 
             }
 
-            // Obtener el refrigerador relacionado
+            // Obtener refrigerador relacionado
 
             const refrigeradores =
                 camposTermometro["Refrigerador relacionado"] || [];
@@ -675,7 +671,6 @@ app.post(
 
     }
 );
-
 
 // =====================================
 // INICIAR SERVIDOR
