@@ -1,6 +1,3 @@
-
-require("dotenv").config();
-
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
@@ -594,6 +591,21 @@ app.post(
                 .find(termometroId);
 
             const camposTermometro = termometro.fields;
+
+            // Determinar si el instrumento requiere humedad
+
+            const tipoInstrumento = camposTermometro["Tipo de instrumento"] || "";
+            const requiereHumedad =
+                /termohigrómetro|registrador/i.test(tipoInstrumento);
+
+            if (requiereHumedad && valorHumedad === null) {
+
+                return res.status(400).json({
+                    correcto: false,
+                    mensaje: "Ingresa la humedad de este termohigrómetro."
+                });
+
+            }
 
             if (
                 camposTermometro["Estado del termómetro"] === "Fuera de servicio"

@@ -646,6 +646,9 @@ async function cargarTermometro() {
         const mideHumedad =
             /termohigrómetro|registrador/i.test(tipoInstrumento);
 
+        const campoHumedad = document.getElementById("humedad");
+        campoHumedad.required = mideHumedad;
+
         if (!mideHumedad) {
 
             document.getElementById("grupoHumedad").classList.add("oculto");
